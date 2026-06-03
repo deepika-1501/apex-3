@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexSecure User Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="side-panel">
+      <div class="brand">
+        <span class="brand-mark">A</span>
+        <div>
+          <strong>ApexSecure</strong>
+          <small>PHP + MySQL Control Room</small>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Dashboard sections">
+        <button class="nav-tab active" data-tab="dashboard" type="button">Overview</button>
+        <button class="nav-tab" data-tab="crud" type="button">CRUD Lab</button>
+        <button class="nav-tab" data-tab="auth" type="button">Authentication</button>
+        <button class="nav-tab" data-tab="profile" type="button">Profile</button>
+        <button class="nav-tab" data-tab="schema" type="button">Database</button>
+        <button class="nav-tab" data-tab="ops" type="button">Ops Board</button>
+      </nav>
+
+      <div class="session-card">
+        <span class="pulse"></span>
+        <p>Active session</p>
+        <strong id="sessionUser">Admin Root</strong>
+        <small id="sessionRole">Role: Admin</small>
+      </div>
+
+      <div class="side-matrix" aria-label="Project completion matrix">
+        <span>Auth</span><strong>100%</strong>
+        <span>CRUD</span><strong>100%</strong>
+        <span>Uploads</span><strong>96%</strong>
+        <span>Docs</span><strong>Ready</strong>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Task 3 / Backend Development</p>
+          <h1>User Management System</h1>
+        </div>
+        <div class="top-actions">
+          <a class="ghost-btn" href="login.php">Live PHP Login</a>
+          <a class="ghost-btn" href="install.php">Run Setup</a>
+          <button class="ghost-btn" id="exportBtn" type="button">Export JSON</button>
+          <button class="primary-btn" data-tab-jump="crud" type="button">Add User</button>
+        </div>
+      </header>
+
+      <section class="tab-view active" id="dashboard">
+        <div class="command-strip" aria-label="Backend command status">
+          <div><span></span> Apache route: /apex3</div>
+          <div><span></span> MySQL schema: apex_secure</div>
+          <div><span></span> Session guard: includes/auth.php</div>
+          <div><span></span> CRUD API: api/users.php</div>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-panel">
+            <div class="hero-copy">
+              <span class="status-pill">Prepared statements ready</span>
+              <h2>Secure CRUD, authentication, roles, and profile uploads in one polished workflow.</h2>
+              <p>This interface models the required PHP/MySQL system: normalized tables, hashed-password authentication, role-based views, server-side validation logic, and dynamic profile management.</p>
+            </div>
+            <div class="code-terminal" aria-label="PHP security snippet">
+              <div class="terminal-dots"><span></span><span></span><span></span></div>
+              <pre><code>$stmt = mysqli_prepare($conn,
+  "SELECT id, name, role_id
+   FROM users WHERE email = ?");
+mysqli_stmt_bind_param($stmt, "s", $email);
+password_verify($password, $hash);</code></pre>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card">
+              <span>Users</span>
+              <strong id="userCount">0</strong>
+              <small>stored records</small>
+            </article>
+            <article class="metric-card">
+              <span>Roles</span>
+              <strong>2</strong>
+              <small>admin / user</small>
+            </article>
+            <article class="metric-card">
+              <span>Security</span>
+              <strong id="securityScore">96</strong>
+              <small>validation score</small>
+            </article>
+            <article class="metric-card">
+              <span>Uploads</span>
+              <strong id="uploadCount">0</strong>
+              <small>validated photos</small>
+            </article>
+          </div>
+        </div>
+
+        <div class="architecture-board">
+          <div class="section-heading">
+            <p class="eyebrow">System Architecture</p>
+            <h2>How every file talks to the next file</h2>
+          </div>
+          <div class="flow-grid">
+            <article>
+              <span class="flow-index">01</span>
+              <h3>Browser UI</h3>
+              <p>index.html, style.css, and script.js create the visual demo, dynamic tables, uploads preview, and local interactions.</p>
+            </article>
+            <article>
+              <span class="flow-index">02</span>
+              <h3>PHP Pages</h3>
+              <p>login.php, register.php, dashboard.php, profile.php, and admin-users.php handle real server-rendered pages.</p>
+            </article>
+            <article>
+              <span class="flow-index">03</span>
+              <h3>Shared Includes</h3>
+              <p>auth.php protects sessions and helpers.php validates input before it touches the database layer.</p>
+            </article>
+            <article>
+              <span class="flow-index">04</span>
+              <h3>MySQL Storage</h3>
+              <p>roles and users tables are linked using a foreign key, keeping the system normalized and scalable.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="workflow-band">
+          <article>
+            <span>01</span>
+            <h3>Design</h3>
+            <p>Users and roles are separated to keep the schema normalized through 3NF.</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Authenticate</h3>
+            <p>Sessions are created only after password hash verification succeeds.</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Operate</h3>
+            <p>Create, read, update, and delete records through validated forms.</p>
+          </article>
+          <article>
+            <span>04</span>
+            <h3>Protect</h3>
+            <p>Parameterized SQL, input filtering, and file checks reduce attack surface.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="tab-view" id="crud">
+        <div class="split-layout">
+          <form class="form-panel" id="userForm" autocomplete="off">
+            <div class="section-heading">
+              <p class="eyebrow">CRUD Operations</p>
+              <h2 id="formTitle">Create User</h2>
+            </div>
+
+            <input type="hidden" id="userId">
+            <label>
+              Full name
+              <input id="nameInput" type="text" placeholder="Priya Sharma" required minlength="3">
+            </label>
+            <label>
+              Email
+              <input id="emailInput" type="email" placeholder="priya@example.com" required>
+            </label>
+            <div class="two-col">
+              <label>
+                Role
+                <select id="roleInput">
+                  <option value="Admin">Admin</option>
+                  <option value="User">User</option>
+                </select>
+              </label>
+              <label>
+                Status
+                <select id="statusInput">
+                  <option value="Active">Active</option>
+                  <option value="Locked">Locked</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Temporary password
+              <input id="passwordInput" type="password" placeholder="Min 8 chars, number, symbol" required>
+            </label>
+            <div class="strength-meter" aria-hidden="true">
+              <span id="strengthBar"></span>
+            </div>
+            <div class="form-actions">
+              <button class="primary-btn" type="submit">Save Record</button>
+              <button class="ghost-btn" id="resetBtn" type="button">Reset</button>
+            </div>
+          </form>
+
+          <div class="table-panel">
+            <div class="table-tools">
+              <div>
+                <p class="eyebrow">HTML Table Output</p>
+                <h2>Users</h2>
+              </div>
+              <input id="searchInput" type="search" placeholder="Search users">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="userTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="endpoint-grid">
+          <article>
+            <span class="method get">GET</span>
+            <h3>/api/users.php</h3>
+            <p>Fetches all users with their joined role name and renders them as a managed table.</p>
+          </article>
+          <article>
+            <span class="method post">POST</span>
+            <h3>/api/users.php</h3>
+            <p>Creates a user after email validation, password strength checks, and password hashing.</p>
+          </article>
+          <article>
+            <span class="method put">PUT</span>
+            <h3>/api/users.php</h3>
+            <p>Updates profile fields, role, and status using bound parameters instead of raw SQL.</p>
+          </article>
+          <article>
+            <span class="method del">DELETE</span>
+            <h3>/api/users.php</h3>
+            <p>Deletes records after confirmation while blocking deletion of the current admin session.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="tab-view" id="auth">
+        <div class="auth-stage">
+          <form class="login-card" id="loginForm">
+            <div class="section-heading">
+              <p class="eyebrow">Authentication System</p>
+              <h2>Session Login</h2>
+            </div>
+            <label>
+              Email
+              <input id="loginEmail" type="email" value="admin@apex.local" required>
+            </label>
+            <label>
+              Password
+              <input id="loginPassword" type="password" value="Admin@123" required>
+            </label>
+            <button class="primary-btn" type="submit">Verify Login</button>
+            <p class="login-result" id="loginResult">Use admin@apex.local / Admin@123 for the seeded account.</p>
+          </form>
+
+          <div class="security-stack">
+            <article>
+              <span class="checkmark">OK</span>
+              <h3>password_hash()</h3>
+              <p>Passwords are represented as hashes, never plain text, in the system model.</p>
+            </article>
+            <article>
+              <span class="checkmark">OK</span>
+              <h3>Role Based Login</h3>
+              <p>Admin users can edit records. Standard users get a restricted session state.</p>
+            </article>
+            <article>
+              <span class="checkmark">OK</span>
+              <h3>Session Logout</h3>
+              <p>The active identity updates instantly and can be cleared from the interface.</p>
+            </article>
+            <button class="ghost-btn wide" id="logoutBtn" type="button">Logout Session</button>
+          </div>
+        </div>
+
+        <div class="auth-pipeline">
+          <article><span>Input</span><strong>Email + Password</strong><small>login.php receives POST data</small></article>
+          <article><span>Prepare</span><strong>mysqli_prepare()</strong><small>Email lookup uses a placeholder</small></article>
+          <article><span>Verify</span><strong>password_verify()</strong><small>Plain password is compared to hash</small></article>
+          <article><span>Session</span><strong>$_SESSION['user']</strong><small>Role and identity are stored securely</small></article>
+          <article><span>Guard</span><strong>require_admin()</strong><small>Admin-only files are protected</small></article>
+        </div>
+      </section>
+
+      <section class="tab-view" id="profile">
+        <div class="profile-layout">
+          <div class="profile-card">
+            <div class="avatar" id="avatarPreview">AR</div>
+            <h2 id="profileName">Admin Root</h2>
+            <p id="profileEmail">admin@apex.local</p>
+            <span id="profileRole">Admin</span>
+          </div>
+
+          <form class="form-panel" id="profileForm">
+            <div class="section-heading">
+              <p class="eyebrow">Profile Management</p>
+              <h2>Edit Profile</h2>
+            </div>
+            <label>
+              Display name
+              <input id="profileNameInput" type="text" required>
+            </label>
+            <label>
+              Bio
+              <textarea id="profileBioInput" rows="4" placeholder="Backend developer focused on secure systems."></textarea>
+            </label>
+            <label class="upload-zone">
+              <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp">
+              <span>Upload profile picture</span>
+              <small>PNG, JPG, or WEBP under 1 MB</small>
+            </label>
+            <button class="primary-btn" type="submit">Update Profile</button>
+            <p class="validation-note" id="uploadNote">File validation runs before preview.</p>
+          </form>
+        </div>
+      </section>
+
+      <section class="tab-view" id="schema">
+        <div class="schema-layout">
+          <div class="erd-board">
+            <div class="table-box users-box">
+              <h3>users</h3>
+              <p><strong>PK</strong> id</p>
+              <p>name</p>
+              <p>email UNIQUE</p>
+              <p>password_hash</p>
+              <p><strong>FK</strong> role_id</p>
+              <p>profile_photo</p>
+            </div>
+            <div class="relation-line"></div>
+            <div class="table-box roles-box">
+              <h3>roles</h3>
+              <p><strong>PK</strong> id</p>
+              <p>role_name</p>
+              <p>permissions</p>
+            </div>
+          </div>
+
+          <div class="sql-panel">
+            <div class="section-heading">
+              <p class="eyebrow">Normalized SQL</p>
+              <h2>MySQL Blueprint</h2>
+            </div>
+            <pre><code>CREATE TABLE roles (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  role_name VARCHAR(30) UNIQUE NOT NULL,
+  permissions JSON NOT NULL
+);
+
+CREATE TABLE users (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(80) NOT NULL,
+  email VARCHAR(120) UNIQUE NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  role_id INT NOT NULL,
+  profile_photo VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (role_id) REFERENCES roles(id)
+);</code></pre>
+          </div>
+        </div>
+
+        <div class="normalization-grid">
+          <article>
+            <h3>1NF</h3>
+            <p>Every column stores one clean value: email, name, role_id, status, and profile_photo stay atomic.</p>
+          </article>
+          <article>
+            <h3>2NF</h3>
+            <p>User information depends on the user primary key, while role details live in their own table.</p>
+          </article>
+          <article>
+            <h3>3NF</h3>
+            <p>Role names are not repeated in every user row, so updates happen in one place.</p>
+          </article>
+          <article>
+            <h3>ERD Rule</h3>
+            <p>One role can belong to many users, but each user points to exactly one role using role_id.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="tab-view" id="ops">
+        <div class="ops-layout">
+          <div class="ops-timeline">
+            <div class="section-heading">
+              <p class="eyebrow">Demo Video Script</p>
+              <h2>8-minute presentation flow</h2>
+            </div>
+            <article><span>00:00</span><p>Open index.html and explain the overall objective.</p></article>
+            <article><span>01:00</span><p>Run install.php and show roles/users table creation.</p></article>
+            <article><span>02:00</span><p>Login with admin@apex.local and explain password hashing.</p></article>
+            <article><span>03:00</span><p>Show CRUD API and prepared statement protection.</p></article>
+            <article><span>04:30</span><p>Open profile upload and explain file type and size validation.</p></article>
+            <article><span>06:00</span><p>Explain ER diagram, 1NF, 2NF, and 3NF normalization.</p></article>
+            <article><span>07:30</span><p>Close with security checklist and README instructions.</p></article>
+          </div>
+
+          <div class="ops-console">
+            <div class="terminal-dots"><span></span><span></span><span></span></div>
+            <pre><code>[OK] config/database.php connected
+[OK] includes/auth.php session guards loaded
+[OK] helpers.php input filtering available
+[OK] api/users.php CRUD routes protected
+[OK] profile.php upload validator under 1 MB
+[OK] database.sql normalized schema documented
+
+Next action:
+http://localhost/apex3/install.php</code></pre>
+          </div>
+        </div>
+
+        <div class="risk-board">
+          <article><strong>SQL Injection</strong><span>Prepared statements</span></article>
+          <article><strong>Password Leak</strong><span>password_hash()</span></article>
+          <article><strong>Bad Upload</strong><span>MIME + size check</span></article>
+          <article><strong>Wrong Access</strong><span>Role guard</span></article>
+          <article><strong>Duplicate Email</strong><span>UNIQUE constraint</span></article>
+          <article><strong>Dirty Input</strong><span>Server validation</span></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
+    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">Delete this record?</h2>
+      <p>The selected user will be removed from the local CRUD table.</p>
+      <div class="form-actions">
+        <button class="danger-btn" id="confirmDelete" type="button">Delete</button>
+        <button class="ghost-btn" id="cancelDelete" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
